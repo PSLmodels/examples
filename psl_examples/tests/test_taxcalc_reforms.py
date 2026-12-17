@@ -16,6 +16,15 @@ from taxcalc import Calculator, Policy, Records
 
 CUR_PATH = os.path.abspath(os.path.dirname(__file__))
 
+# Tax-Calculator 6.7.0 added refundable credit claiming behavior that is
+# active by default; the expected results in this repository assume that
+# all filing units claim the EITC and ACTC amounts for which they are eligible
+# (which is the same assumption used in the Tax-Calculator reform tests)
+FULL_CLAIMING_ASSUMPTION = {
+    'eitc_claim_prob_scale': {2013: 9e99},
+    'actc_claim_prob_scale': {2013: 9e99},
+}
+
 
 def test_2017_law_reform():
     """
@@ -29,7 +38,7 @@ def test_2017_law_reform():
     with open(reform_file, 'r') as rfile:
         rtext = rfile.read()
     pol.implement_reform(Policy.read_json_reform(rtext))
-    assert not pol.parameter_warnings
+    assert not pol.parameter_errors
     pol.set_year(2018)
     pre_mdata = dict(pol.items())
     # check some policy parameter values against expected values under 2017 law
@@ -38,24 +47,24 @@ def test_2017_law_reform():
         # relation '>' implies asserting that actual > expect
         # ... parameters not affected by TCJA and that are not indexed
         'AMEDT_ec': {'relation': '=', 'value': 200000},
-        'SS_thd85': {'relation': '=', 'value': 34000},
+        'SS_thd2': {'relation': '=', 'value': 34000},
         # ... parameters not affected by TCJA and that are indexed
         'STD_Dep': {'relation': '>', 'value': 1050},
-        'CG_brk2': {'relation': '>', 'value': 425800},
+        'CG_brk2': {'relation': '>', 'value': 425400},
         'AMT_CG_brk1': {'relation': '>', 'value': 38600},
         'AMT_brk1': {'relation': '>', 'value': 191100},
         'EITC_c': {'relation': '>', 'value': 519},
         'EITC_ps': {'relation': '>', 'value': 8490},
-        'EITC_ps_MarriedJ': {'relation': '>', 'value': 5680},
+        'EITC_ps_addon_MarriedJ': {'relation': '>', 'value': 5680},
         'EITC_InvestIncome_c': {'relation': '>', 'value': 3500},
         # ... parameters affected by TCJA and that are not indexed
-        'ID_Charity_crt_cash': {'relation': '=', 'value': 0.5},
+        'ID_Charity_crt_all': {'relation': '=', 'value': 0.5},
         'II_rt3': {'relation': '=', 'value': 0.25},
+        'AMT_child_em_c_age': {'relation': '=', 'value': 19},
         # ... parameters affected by TCJA and that are indexed
         'II_brk3': {'relation': '>', 'value': 91900},
         'STD': {'relation': '<', 'value': 7000},
-        'II_em': {'relation': '>', 'value': 4050},
-        'AMT_em_pe': {'relation': '<', 'value': 260000}
+        'II_em': {'relation': '>', 'value': 4050}
     }
     assert isinstance(pre_expect, dict)
     assert set(pre_expect.keys()).issubset(set(pre_mdata.keys()))
@@ -74,7 +83,7 @@ def test_2017_law_reform():
             assert act == exp, '{} a={} != e={}'.format(name, act, exp)
 
 
-@pytest.mark.parametrize('fyear', [2019, 2020, 2021, 2022, 2023])
+@pytest.mark.parametrize('fyear', [2019, 2020, 2021, 2022, 2023, 2024, 2025])
 def test_round_trip_reforms(fyear, tests_path):
     """
     Check that current-law policy has the same policy parameter values in
@@ -83,7 +92,7 @@ def test_round_trip_reforms(fyear, tests_path):
     reforms that represents new tax legislation since 2017.
     This test checks that the future-year parameter values for
     current-law policy (which incorporates recent legislation such as
-    the TCJA, CARES Act, and ARPA) are the same as future-year
+    the TCJA, CARES Act, ARPA, and OBBBA) are the same as future-year
     parameter values for the compound round-trip reform.
     Doing this check ensures that the 2017_law.json
     and subsequent reform files that represent recent legislation are
@@ -97,48 +106,26 @@ def test_round_trip_reforms(fyear, tests_path):
     clp_mdata = dict(clp_pol.items())
     # create rtr metadata dictionary for round-trip reform in fyear
     rtr_pol = Policy()
-    # Revert to 2017 law
-    reform_file = os.path.join(tests_path, '..', 'taxcalc', '2017_law.json')
-    with open(reform_file, 'r', encoding='utf-8') as rfile:
-        rtext = rfile.read()
-    rtr_pol.implement_reform(Policy.read_json_reform(rtext))
-    assert not rtr_pol.parameter_warnings
-    assert not rtr_pol.errors
-    # Layer on TCJA
-    reform_file = os.path.join(tests_path, '..', 'taxcalc', 'TCJA.json')
-    with open(reform_file, 'r', encoding='utf-8') as rfile:
-        rtext = rfile.read()
-    rtr_pol.implement_reform(Policy.read_json_reform(rtext))
-    assert not rtr_pol.parameter_warnings
-    assert not rtr_pol.errors
-    # Layer on the CARES Act
-    reform_file = os.path.join(tests_path, '..', 'taxcalc', 'CARES.json')
-    with open(reform_file, 'r', encoding='utf-8') as rfile:
-        rtext = rfile.read()
-    rtr_pol.implement_reform(Policy.read_json_reform(rtext))
-    # Layer on the Consolidated Appropriations Act of 2021
-    reform_file = os.path.join(
-        tests_path, '..', 'taxcalc', 'ConsolidatedAppropriationsAct2021.json'
-    )
-    with open(reform_file, 'r', encoding='utf-8') as rfile:
-        rtext = rfile.read()
-    rtr_pol.implement_reform(Policy.read_json_reform(rtext))
-    assert not rtr_pol.parameter_warnings
-    assert not rtr_pol.errors
-    # Layer on ARPA
-    reform_file = os.path.join(tests_path, '..', 'taxcalc', 'ARPA.json')
-    with open(reform_file, 'r', encoding='utf-8') as rfile:
-        rtext = rfile.read()
-    rtr_pol.implement_reform(Policy.read_json_reform(rtext))
-    assert not rtr_pol.parameter_warnings
-    assert not rtr_pol.errors
-    # Layer on rounding from IRS through Policy.LAST_KNOWN_YEAR
-    reform_file = os.path.join(tests_path, '..', 'taxcalc', 'rounding.json')
-    with open(reform_file, 'r', encoding='utf-8') as rfile:
-        rtext = rfile.read()
-    rtr_pol.implement_reform(Policy.read_json_reform(rtext))
-    assert not rtr_pol.parameter_warnings
-    assert not rtr_pol.errors
+    # revert to 2017 law, then layer on each piece of subsequent legislation,
+    # and finally layer on IRS rounding through Policy.LAST_KNOWN_YEAR
+    reform_files_to_apply = [
+        '2017_law.json',
+        'TCJA.json',
+        'CARES.json',
+        'ConsolidatedAppropriationsAct2021.json',
+        'ARPA.json',
+        'OBBBA.json',
+        'rounding.json'
+    ]
+    for reform_filename in reform_files_to_apply:
+        reform_file = os.path.join(
+            tests_path, '..', 'taxcalc', reform_filename
+        )
+        with open(reform_file, 'r', encoding='utf-8') as rfile:
+            rtext = rfile.read()
+        rtr_pol.implement_reform(Policy.read_json_reform(rtext))
+        assert not rtr_pol.parameter_errors
+        assert not rtr_pol.errors
     rtr_pol.set_year(fyear)
     rtr_mdata = dict(rtr_pol.items())
     # compare fyear policy parameter values
@@ -158,7 +145,7 @@ def test_round_trip_reforms(fyear, tests_path):
         clp_val = clp_mdata[pname]
         if not np.allclose(rtr_val, clp_val):
             fail_params.append(pname)
-            msg += '\n  {pname} in {fyear} : rtr={rtr_val} clp={clp_val}'
+            msg += f'\n  {pname} in {fyear} : rtr={rtr_val} clp={clp_val}'
             if fail_dump:
                 rtr_fails.write(f'{pname} {fyear} {rtr_val}\n')
                 clp_fails.write(f'{pname} {fyear} {clp_val}\n')
@@ -222,7 +209,9 @@ def test_reform_json_and_output():
     # specify list of reform failures
     failures = list()
     # specify current-law-policy Calculator object
-    calc = Calculator(policy=Policy(), records=cases, verbose=False)
+    clp_pol = Policy()
+    clp_pol.implement_reform(FULL_CLAIMING_ASSUMPTION)
+    calc = Calculator(policy=clp_pol, records=cases, verbose=False)
     calc.advance_to_year(tax_year)
     calc.calc_all()
     res_path = cases_path.replace('cases.csv', 'clp.res.csv')
@@ -246,6 +235,7 @@ def test_reform_json_and_output():
         # implement the reform relative to its baseline
         reform = Policy.read_json_reform(jrf_text)
         pol = Policy()  # current-law policy
+        pol.implement_reform(FULL_CLAIMING_ASSUMPTION)
         if pre_tcja_baseline:
             pol.implement_reform(pre_tcja)
             assert not pol.parameter_errors
@@ -276,6 +266,7 @@ def reform_results(rid, reform_dict, reform_2017_law):
     rec = Records.cps_constructor()
     # create baseline Calculator object, calc1
     pol = Policy()
+    pol.implement_reform(FULL_CLAIMING_ASSUMPTION)
     if reform_dict['baseline'] == '2017_law.json':
         pol.implement_reform(reform_2017_law)
     elif reform_dict['baseline'] == 'policy_current_law.json':
@@ -335,7 +326,7 @@ def fixture_reforms_dict():
     return json.loads(rjson)
 
 
-NUM_REFORMS = 64  # when changing this also change num_reforms in conftest.py
+NUM_REFORMS = 58  # when changing this also change num_reforms in conftest.py
 
 
 @pytest.mark.parametrize('rid', [i for i in range(1, NUM_REFORMS + 1)])

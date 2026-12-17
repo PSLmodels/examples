@@ -1,6 +1,9 @@
 // REFORM TO Represent IIT and Payroll tax provisions of the
 // 2024 Harris-Walz campaign
-// USING TAX-CALCULATOR 4.4.0
+// ORIGINALLY WRITTEN USING TAX-CALCULATOR 4.4.0 (PRE-OBBBA CURRENT LAW);
+// UPDATED TO USE PARAMETER NAMES IN TAX-CALCULATOR 6.9.1, WHERE OBBBA IS
+// CURRENT-LAW POLICY.  TO COMPARE WITH PRE-OBBBA LAW, USE NoOBBBA.json
+// AS THE BASELINE.
 // WITH 2025-to-2026 INDEXING FACTOR = 1.024900
 //  AND 2028-to-2029 INDEXING FACTOR = 1.021800
 {
@@ -18,7 +21,7 @@
     "EITC_c": {"2025": [1797, 4328, 7152, 8046]},
     "EITC_rt": {"2025": [0.153, 0.34, 0.4, 0.45]},
     "EITC_ps": {"2025": [13888, 23350, 23350, 23350]},
-    "EITC_ps_MarriedJ": {"2025": [7120, 7120, 7120, 7120]},
+    "EITC_ps_addon_MarriedJ": {"2025": [7120, 7120, 7120, 7120]},
     "EITC_MinEligAge": {"2025": 19},
     "EITC_MaxEligAge": {"2025": 125},
     "EITC_sep_filers_elig": {"2025": true}

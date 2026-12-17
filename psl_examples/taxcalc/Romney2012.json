@@ -15,13 +15,6 @@
     "II_rt5": {"2013": 0.264},
     "II_rt6": {"2013": 0.28},
     "II_rt7": {"2013": 0.3168},
-    "PT_rt1": {"2013": 0.08},
-    "PT_rt2": {"2013": 0.12},
-    "PT_rt3": {"2013": 0.20},
-    "PT_rt4": {"2013": 0.224},
-    "PT_rt5": {"2013": 0.264},
-    "PT_rt6": {"2013": 0.28},
-    "PT_rt7": {"2013": 0.3168},
     "CG_rt1": {"2013": 0.0},
     "CG_rt2": {"2013": 0.0},
     "NIIT_rt": {"2013": 0.0},
@@ -32,4 +25,7 @@
 // Provisions not modeled
 // - Reduce Corporate Income Tax from 35 percent to 25 percent
 // - Eliminate the federal Estate Tax
-// - Eliminate taxes on dividends and interest income for low and middle income earners (can use ALD_InvInc_ec_rt to zero capital income from tax, but can't do this by bracket)
+// - Eliminate taxes on dividends and interest income for low and middle income earners (cannot be done by bracket)
+// - Separate pass-through business income tax rate schedule (the PT_rt*
+//   parameters were removed in Tax-Calculator 5.0.0; pass-through income
+//   is taxed using the II_rt* schedule)

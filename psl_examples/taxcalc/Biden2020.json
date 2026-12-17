@@ -8,6 +8,12 @@
 // - Increase capital gains rates filers with income > $1,000,000
 // - Expand CTC
 // - Expand EITC eligibility to those over age 64
+// Provisions that can no longer be modeled:
+// - Pass-through income tax rate schedule matching the new personal income
+//   tax schedule (the PT_rt* and PT_brk* parameters were removed in
+//   Tax-Calculator 5.0.0; pass-through income is taxed using II_rt*/II_brk*)
+// - Limit the tax value of itemized deductions to 28% (the
+//   ID_BenefitSurtax_* parameters were removed in Tax-Calculator 5.0.0)
 
 {
     "II_brk5": {"2021": [400000.0, 400000.0, 200000.0, 400000.0, 400000.0],
@@ -19,15 +25,6 @@
     "II_brk7": {"2021": [418400.0, 470700.0, 235350.0, 444550.0, 470700.0],
             "2026": [9e99, 9e99, 9e99, 9e99, 9e99]},
     "II_rt8": {"2021":0.396, "2026": 1.0},
-    "PT_brk5": {"2021": [400000.0, 400000.0, 200000.0, 400000.0, 400000.0],
-            "2026": [482682.0, 482682.0, 241341.0, 482682.0, 482682.0]},
-    "PT_rt6": {"2021": 0.33, "2026": 0.35},
-    "PT_brk6": {"2021": [416700.0, 416700.0, 208350.0, 416700.0, 416700.0],
-            "2026": [484651.0, 545233.0, 272616.0, 514942.0, 545233.0]},
-    "PT_rt7": {"2021": 0.35, "2026": 0.396},
-    "PT_brk7": {"2021": [418400.0, 470700.0, 235350.0, 444550.0, 470700.0],
-        "2026": [9e99, 9e99, 9e99, 9e99, 9e99]},
-    "PT_rt8": {"2021":0.396, "2026": 1.0},
     "ID_ps": {"2021": [400000.0,400000.0,200000.0,400000.0,400000.0],
               "2026": [302907.0, 363489.0, 181744.0, 333198.0, 363489.0]},
     "ID_prt": {"2021": 0.03},
@@ -40,10 +37,8 @@
     "CG_brk3": {"2021": [1000000, 1000000, 1000000, 1000000, 1000000]},
     "CG_rt4": {"2021": 0.396},
     "EITC_MaxEligAge": {"2021": 125},
-    "ID_BenefitSurtax_trt": {"2021": 1.0},
-    "ID_BenefitSurtax_crt": {"2021": 0.28},
-    "ID_BenefitSurtax_Switch": {"2021": [true, true, false, true, true, true, true]},
     "SS_Earnings_thd": {"2021": 400000},
+    "SS_Earnings_thd-indexed": {"2021": false},
     "ALD_IRAContributions_hc": {"2021": 1.0},
     "ALD_KEOGH_SEP_hc": {"2021": 1.0},
     "CR_ResidentialEnergy_hc": {"2021": 0.0}
