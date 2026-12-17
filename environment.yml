@@ -1,20 +1,19 @@
 name: psl-examples-env
 channels:
   - conda-forge
+  - nodefaults
 dependencies:
-- python
-- "numpy>=1.14"
-- "pandas>=1.2.0"
-- "bokeh>=1.4.0"
+- "python>=3.13, <3.16"
+- "numpy>=2.5"
+- "pandas>=3.1"
+- "bokeh>=3.10"
+- "numba==0.68.0"
+- "paramtools>=0.20.0"
+- "taxcalc>=6.9.1"
 - requests
-- numba
-- "paramtools>=0.17.0"
-- pytest>=6.0
-- pytest-pep8
+- pytest
+- pytest-cov
 - pytest-xdist
 - pycodestyle
 - pylint
-- coverage
 - pip
-- pip:
-  - git+https://github.com/PSLmodels/Tax-Calculator.git
